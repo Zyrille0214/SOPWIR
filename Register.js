@@ -31,6 +31,28 @@ function switchRole(role) {
   }
 }
 
+// REAL-TIME FORMATTING & RESTRICTION FOR STUDENT ID
+const studentIdInput = document.getElementById("studentId");
+
+if (studentIdInput) {
+  studentIdInput.addEventListener("input", function (e) {
+    // 1. Kukunin lang ang mga NUMERO (tatanggalin ang anumang letra o simbolo)
+    let rawValue = this.value.replace(/\D/g, "");
+
+    // 2. Maximum na 10 digits lang ang tatanggapin (4 digits year + 6 digits ID)
+    if (rawValue.length > 10) {
+      rawValue = rawValue.substring(0, 10);
+    }
+
+    // 3. Lalagyan ng automatic hyphen (-) pagkatapos ng unang 4 digits
+    if (rawValue.length > 4) {
+      this.value = rawValue.substring(0, 4) + "-" + rawValue.substring(4);
+    } else {
+      this.value = rawValue;
+    }
+  });
+}
+
 // FORM SUBMISSION & VALIDATION
 const registerForm = document.getElementById("registerForm");
 
@@ -57,10 +79,17 @@ registerForm.addEventListener("submit", function (event) {
     const studentId = document.getElementById("studentId").value.trim();
     const studentCourse = document.getElementById("studentCourse").value.trim();
 
+    // Pattern: 4 digits, dash, at 6 digits (halimbawa: 2022-123456)
+    const studentIdPattern = /^\d{4}-\d{6}$/;
+
     if (studentId === "") {
       document.getElementById("studentIdError").textContent = "Student ID is required.";
       isValid = false;
+    } else if (!studentIdPattern.test(studentId)) {
+      document.getElementById("studentIdError").textContent = "Please enter a complete 10-digit Student ID (e.g., 2022-123456).";
+      isValid = false;
     }
+
     if (studentCourse === "") {
       document.getElementById("studentCourseError").textContent = "Course & Year is required.";
       isValid = false;
@@ -119,15 +148,17 @@ function setupToggle(iconId, inputId) {
   const icon = document.getElementById(iconId);
   const input = document.getElementById(inputId);
 
-  icon.addEventListener("click", function () {
-    if (input.type === "password") {
-      input.type = "text";
-      this.classList.replace("fa-eye", "fa-eye-slash");
-    } else {
-      input.type = "password";
-      this.classList.replace("fa-eye-slash", "fa-eye");
-    }
-  });
+  if (icon && input) {
+    icon.addEventListener("click", function () {
+      if (input.type === "password") {
+        input.type = "text";
+        this.classList.replace("fa-eye", "fa-eye-slash");
+      } else {
+        input.type = "password";
+        this.classList.replace("fa-eye-slash", "fa-eye");
+      }
+    });
+  }
 }
 
 setupToggle("togglePassword", "regPassword");
